@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>송호 포트폴리오 관리자</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --ink:#111; --ink2:#3a3a3a; --grey:#777; --line:#e3e3e3; --bg:#f6f5f3; --card:#fff;
+  --accent:#1f6feb; --danger:#c0392b; --ok:#1a7f4b;
+  --sans:-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55; -webkit-text-size-adjust:100%; }
+h1,h2,h3,h4,p{ margin:0; }
+a{ color:var(--accent); }
+button{ font-family:inherit; font-size:inherit; cursor:pointer; }
+input,textarea,select{ font-family:inherit; font-size:15px; }
+
+.top{
+  position:sticky; top:0; z-index:30;
+  background:rgba(255,255,255,.96);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:saturate(1.2) blur(6px);
+}
+.top-in{
+  max-width:940px; margin:0 auto; padding:10px 16px;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.brand{ font-weight:600; letter-spacing:.01em; margin-right:auto; }
+.brand small{ font-weight:400; color:var(--grey); font-size:12px; margin-left:6px; }
+.btn{
+  border:1px solid var(--line); background:#fff; color:var(--ink);
+  padding:9px 14px; border-radius:8px; font-size:14px; white-space:nowrap;
+}
+.btn:hover{ border-color:#bbb; }
+.btn.primary{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.btn.primary:disabled{ opacity:.45; cursor:default; }
+.btn.danger{ color:var(--danger); }
+.btn.mini{ padding:5px 9px; font-size:12.5px; border-radius:6px; }
+.btn.icon{ padding:5px 8px; font-size:13px; border-radius:6px; line-height:1; }
+
+main{ max-width:940px; margin:0 auto; padding:18px 16px 90px; }
+
+.card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+.card > h2{ font-size:17px; margin-bottom:6px; }
+.card > h2 + p.lead{ color:var(--grey); font-size:13.5px; margin-bottom:14px; }
+
+.steps{ margin:0 0 14px; padding-left:20px; color:var(--ink2); font-size:14px; }
+.steps li{ margin-bottom:10px; }
+.steps code{ background:#f0efec; padding:1px 5px; border-radius:4px; font-size:13px; }
+.note{ font-size:13px; color:var(--grey); background:#faf9f7; border-left:3px solid var(--line); padding:10px 12px; border-radius:0 8px 8px 0; margin:12px 0; }
+.note b{ color:var(--ink2); }
+
+.tok-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.tok-row input{ flex:1 1 240px; min-width:0; padding:11px 12px; border:1px solid #cfcfcf; border-radius:8px; background:#fff; }
+
+.tabs{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 12px; -webkit-overflow-scrolling:touch; }
+.tabs button{
+  border:1px solid var(--line); background:#fff; color:var(--ink2);
+  padding:8px 13px; border-radius:999px; font-size:13.5px; white-space:nowrap;
+}
+.tabs button[aria-selected="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
+
+.status{ font-size:13px; color:var(--grey); margin-bottom:12px; min-height:20px; }
+.status b{ color:var(--ink); }
+.status .err{ color:var(--danger); }
+.status .ok{ color:var(--ok); }
+
+.item{ border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; background:#fff; }
+.item-top{ display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; }
+.item-thumb{ width:76px; height:76px; flex:0 0 76px; border-radius:8px; overflow:hidden; background:#f0efec; }
+.item-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.item-head{ flex:1 1 auto; min-width:0; }
+.item-no{ font-size:12px; color:var(--grey); letter-spacing:.08em; }
+.item-title{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.item-acts{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+
+.field{ display:block; margin-bottom:10px; }
+.field > span{ display:block; font-size:12.5px; color:var(--grey); margin-bottom:4px; }
+.field input[type=text], .field textarea{
+  width:100%; padding:9px 11px; border:1px solid #d6d6d6; border-radius:8px; background:#fff; color:var(--ink);
+}
+.field textarea{ resize:vertical; line-height:1.6; }
+.field em{ display:block; font-size:11.5px; color:#999; font-style:normal; margin-top:3px; }
+.two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+.kv{ margin-bottom:14px; }
+.kv-head{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.kv-head span{ font-size:13px; color:var(--grey); }
+.kv-row{ display:grid; grid-template-columns:130px 1fr auto; gap:8px; margin-bottom:8px; align-items:start; }
+.kv-row input, .kv-row textarea{ width:100%; padding:8px 10px; border:1px solid #d6d6d6; border-radius:7px; }
+.kv-row textarea{ resize:vertical; }
+
+.slist-row{ display:flex; gap:8px; margin-bottom:8px; }
+.slist-row input{ flex:1 1 auto; min-width:0; padding:8px 10px; border:1px solid #d6d6d6; border-radius:7px; }
+
+.file-note{ font-size:12px; color:var(--grey); }
+.hint-box{ background:#faf9f7; border:1px dashed #ddd; border-radius:10px; padding:12px; font-size:13px; color:var(--ink2); margin-top:8px; }
+.hint-box ul{ margin:6px 0 0; padding-left:18px; }
+details summary{ cursor:pointer; font-size:13.5px; color:var(--ink2); }
+
+#toast{
+  position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px);
+  background:#111; color:#fff; padding:11px 18px; border-radius:999px;
+  font-size:13.5px; opacity:0; pointer-events:none; transition:.25s ease; z-index:60;
+  max-width:90vw; text-align:center;
+}
+#toast.show{ opacity:1; transform:translate(-50%, 0); }
+#toast.bad{ background:#8e2b20; }
+
+html.locked, html.locked body{ overflow:hidden; }
+
+@media (max-width:600px){
+  main{ padding:14px 12px 96px; }
+  .card{ padding:14px; border-radius:10px; }
+  .two{ grid-template-columns:1fr; }
+  .kv-row{ grid-template-columns:1fr; }
+  .kv-row .btn{ justify-self:start; }
+  .top-in{ gap:8px; }
+  .brand{ flex:1 1 100%; }
+  .btn{ flex:1 1 auto; text-align:center; }
+  .item-thumb{ width:60px; height:60px; flex-basis:60px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Song Ho<small>포트폴리오 관리자</small></div>
+    <a class="btn" href="/" target="_blank" rel="noopener">홈페이지 보기</a>
+    <button class="btn danger" id="disconnect" hidden>연결 해제</button>
+    <button class="btn primary" id="save" hidden>저장하고 반영</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ 연결 화면 ============ -->
+  <section class="card" id="connect-screen">
+    <h2>GitHub 연결하기</h2>
+    <p class="lead">처음 한 번만 하면 됩니다. 이 브라우저에만 저장되고, 다른 사람에게는 보이지 않아요.</p>
+
+    <ol class="steps">
+      <li>
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기 페이지 열기</a> (GitHub 로그인 상태에서)
+      </li>
+      <li>
+        <b>Token name</b>에 아무 이름이나 (예: <code>portfolio-admin</code>)<br>
+        <b>Expiration</b>은 <code>1 year</code> 정도로 넉넉히
+      </li>
+      <li>
+        <b>Repository access</b> → <code>Only select repositories</code> → <code>songho33335.github.io</code> 만 선택
+      </li>
+      <li>
+        <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> 를 <code>Read and write</code> 로 바꾸기
+      </li>
+      <li>
+        맨 아래 <b>Generate token</b> → 나온 <code>github_pat_...</code> 를 복사해서 아래에 붙여넣기
+      </li>
+    </ol>
+
+    <div class="note">
+      <b>왜 이 권한만?</b> 이 사이트의 사진과 글만 고칠 수 있게 하려고요. 다른 저장소나 계정 설정에는 손댈 수 없어요.
+    </div>
+
+    <div class="tok-row">
+      <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... 토큰을 붙여넣기">
+      <button class="btn primary" id="connect">연결</button>
+    </div>
+
+    <details style="margin-top:14px">
+      <summary>예전 방식 토큰(classic)을 쓰고 싶다면</summary>
+      <p style="margin-top:8px;font-size:13.5px;color:#555">
+        <a href="https://github.com/settings/tokens/new?scopes=repo&description=Song%20Ho%20Portfolio%20Admin" target="_blank" rel="noopener">classic 토큰 만들기</a> 에서
+        <code>repo</code> 권한만 체크하고 만들면 됩니다. 권한 범위가 더 넓으니 위의 fine-grained 토큰을 권장해요.
+      </p>
+    </details>
+  </section>
+
+  <!-- ============ 편집 화면 ============ -->
+  <section id="editor" hidden>
+    <div class="status" id="status"></div>
+
+    <nav class="tabs" id="tabs" aria-label="편집 항목">
+      <button type="button" data-tab="works" aria-selected="true">그림 작품</button>
+      <button type="button" data-tab="design" aria-selected="false">외주 · 책 작업</button>
+      <button type="button" data-tab="education" aria-selected="false">교육</button>
+      <button type="button" data-tab="about" aria-selected="false">소개</button>
+      <button type="button" data-tab="contact" aria-selected="false">연락처</button>
+      <button type="button" data-tab="site" aria-selected="false">기본 설정</button>
+    </nav>
+
+    <div id="panels"></div>
+
+    <div class="hint-box">
+      <b>저장하면 어떻게 되나요?</b>
+      <ul>
+        <li>오른쪽 위 <b>저장하고 반영</b>을 누르면 GitHub에 바로 올라가고, <b>30~60초 뒤</b> 홈페이지에 적용돼요.</li>
+        <li>이미지는 긴 변 2000px로 자동으로 줄여 올려요(빠른 로딩). 원본 화질이 필요하면 <b>원본 그대로 올리기</b>를 체크하세요.</li>
+        <li>실수로 지웠다면 GitHub 저장소의 <b>History</b>에서 되돌릴 수 있어요. 편하게 고치셔도 됩니다.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 설정 ================= */
+  var REPO = { owner: 'songho33335', name: 'songho33335.github.io', branch: 'main' };
+  var API = 'https://api.github.com';
+  var DATA_PATH = 'data/portfolio.json';
+  var TOKEN_KEY = 'songho_portfolio_admin_token';
+  var SITE_URL = 'https://songho33335.github.io/';
+
+  var doc = document;
+  var state = {
+    token: localStorage.getItem(TOKEN_KEY) || '',
+    sha: null,
+    data: null,
+    pending: {},        /* filename -> { file, url } */
+    removed: [],        /* assets to delete after a successful save */
+    tab: 'works',
+    busy: false,
+    loadedOnce: false
+  };
+
+  /* ================= 작은 도구들 ================= */
+  function $(sel, root){ return (root || doc).querySelector(sel); }
+  function byId(id){ return doc.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function get(path){
+    var parts = String(path).split('.'), cur = state.data;
+    for (var i = 0; i < parts.length; i++){
+      if (cur == null) return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+  function set(path, value){
+    var parts = String(path).split('.'), cur = state.data;
+    for (var i = 0; i < parts.length - 1; i++){
+      var k = parts[i];
+      if (cur[k] == null) cur[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+      cur = cur[k];
+    }
+    cur[parts[parts.length - 1]] = value;
+  }
+  function toast(msg, bad){
+    var t = byId('toast');
+    t.textContent = msg;
+    t.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.className = ''; }, bad ? 5200 : 2600);
+  }
+  function status(html){ var el = byId('status'); if (el) el.innerHTML = html || ''; }
+  function b64utf8(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function unb64utf8(b64){
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function slug(s){
+    var out = String(s || '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    return out || ('artwork-' + Date.now().toString(36));
+  }
+
+  /* ================= GitHub API ================= */
+  function api(path, opts){
+    opts = opts || {};
+    var headers = {
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    });
+  }
+
+  async function checkToken(){
+    var r = await api('/user');
+    if (r.status === 401) throw new Error('토큰이 올바르지 않거나 만료됐어요. 다시 만들어서 붙여넣어 주세요.');
+    if (!r.ok) throw new Error('GitHub에 연결하지 못했어요 (' + r.status + ')');
+    var u = await r.json();
+    var repo = await api('/repos/' + REPO.owner + '/' + REPO.name);
+    if (repo.status === 404) throw new Error('저장소 ' + REPO.name + ' 를 찾을 수 없어요. 토큰 권한에서 저장소를 선택했는지 확인해 주세요.');
+    if (!repo.ok) throw new Error('저장소를 열지 못했어요 (' + repo.status + ')');
+    return u.login;
+  }
+
+  async function loadData(){
+    var r = await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/' + DATA_PATH + '?ref=' + REPO.branch);
+    if (r.status === 401) throw new Error('토큰 권한이 부족해요. Contents 권한이 Read and write 인지 확인해 주세요.');
+    if (r.status === 404){ state.data = emptyData(); state.sha = null; return; }
+    if (!r.ok) throw new Error('데이터를 불러오지 못했어요 (' + r.status + ')');
+    var j = await r.json();
+    state.sha = j.sha;
+    state.data = JSON.parse(unb64utf8(j.content));
+    if (!state.data.illustration) state.data.illustration = { label: '', works: [] };
+    if (!state.data.design) state.data.design = { label: '', cases: [], more: {} };
+    if (!state.data.education) state.data.education = emptyData().education;
+    if (!state.data.about) state.data.about = emptyData().about;
+    if (!state.data.contact) state.data.contact = emptyData().contact;
+    if (!state.data.site) state.data.site = emptyData().site;
+  }
+
+  function emptyData(){
+    return {
+      site: { title: 'Song Ho — Illustrator & Book Designer', description: '', logo1: 'Song', logo2: 'Ho', studio: 'Hooh Books', email: 'songho3335@gmail.com', instagram: '', instagram2: '', archive: '', footLeft: '', footRight: '' },
+      illustration: { label: 'Illustration — selected work', works: [] },
+      design: { label: 'Design & Books', cases: [], more: { label: 'Also in the studio', copy: '', link: '' } },
+      education: { label: 'Education', name: '', sub: [], lead: '', paras: [], facts: [] },
+      about: { label: 'About', name: 'Song Ho', sub: [], lead: '', paras: [], pull: '', details: [] },
+      contact: { label: 'Contact', email: '', note: '', copyHint: '', items: [] }
+    };
+  }
+
+  /* ================= 필드 만들기 ================= */
+  function field(label, path, opts){
+    opts = opts || {};
+    var v = get(path);
+    var input;
+    if (opts.area){
+      input = '<textarea data-path="' + esc(path) + '" rows="' + (opts.rows || 3) + '">' + esc(v == null ? '' : v) + '</textarea>';
+    } else {
+      input = '<input type="text" data-path="' + esc(path) + '" value="' + esc(v == null ? '' : v) + '">';
+    }
+    return '<label class="field"><span>' + esc(label) + '</span>' + input + (opts.hint ? '<em>' + opts.hint + '</em>' : '') + '</label>';
+  }
+
+  function kvList(path, label, opts){
+    opts = opts || {};
+    var arr = get(path) || [];
+    var out = '<div class="kv"><div class="kv-head"><span>' + esc(label) + '</span>'
+      + '<button type="button" class="btn mini" data-act="add-kv" data-arg="' + esc(path) + '">+ 한 줄 추가</button></div>';
+    arr.forEach(function(row, i){
+      out += '<div class="kv-row">'
+        + '<input type="text" data-path="' + esc(path + '.' + i + '.k') + '" value="' + esc(row.k || '') + '" placeholder="항목 이름">'
+        + '<textarea data-path="' + esc(path + '.' + i + '.v') + '" rows="2" placeholder="내용">' + esc(row.v || '') + '</textarea>'
+        + '<button type="button" class="btn mini danger" data-act="del-kv" data-arg="' + esc(path + '.' + i) + '">삭제</button>'
+        + '</div>';
+    });
+    if (!arr.length) out += '<p class="file-note">아직 항목이 없어요.</p>';
+    return out + '</div>' + (opts.hint ? '<p class="file-note">' + opts.hint + '</p>' : '');
+  }
+
+  function strList(path, label, placeholder){
+    var arr = get(path) || [];
+    var out = '<div class="kv"><div class="kv-head"><span>' + esc(label) + '</span>'
+      + '<button type="button" class="btn mini" data-act="add-str" data-arg="' + esc(path) + '">+ 한 줄 추가</button></div>';
+    arr.forEach(function(v, i){
+      out += '<div class="slist-row">'
+        + '<input type="text" data-path="' + esc(path + '.' + i) + '" value="' + esc(v) + '" placeholder="' + esc(placeholder || '') + '">'
+        + '<button type="button" class="btn mini danger" data-act="del-str" data-arg="' + esc(path + '.' + i) + '">삭제</button>'
+        + '</div>';
+    });
+    return out + '</div>';
+  }
+
+  function paraList(path, label){
+    var arr = get(path) || [];
+    var out = '<div class="kv"><div class="kv-head"><span>' + esc(label) + '</span>'
+      + '<button type="button" class="btn mini" data-act="add-str" data-arg="' + esc(path) + '">+ 문단 추가</button></div>';
+    arr.forEach(function(v, i){
+      out += '<label class="field"><span>문단 ' + (i + 1) + '</span>'
+        + '<textarea data-path="' + esc(path + '.' + i) + '" rows="4">' + esc(v) + '</textarea>'
+        + '<em><button type="button" class="btn mini danger" data-act="del-str" data-arg="' + esc(path + '.' + i) + '">이 문단 삭제</button></em></label>';
+    });
+    return out + '</div>';
+  }
+
+  /* ================= 섹션 렌더 ================= */
+  function renderWorks(){
+    var works = state.data.illustration.works || [];
+    var out = '';
+
+    out += '<div class="card"><h2>새 그림 추가</h2>'
+      + '<p class="lead">파일을 고르고 제목만 적어도 바로 올라가요.</p>'
+      + '<label class="field"><span>이미지 파일</span><input type="file" accept="image/*" id="new-file"></label>'
+      + '<div class="two">'
+      + '<label class="field"><span>제목</span><input type="text" id="new-title" placeholder="The Exact Future"></label>'
+      + '<label class="field"><span>연도</span><input type="text" id="new-year" placeholder="2026"></label>'
+      + '</div>'
+      + '<label class="field"><span>재료 · 분류</span><input type="text" id="new-meta" placeholder="Digital · Book cover"></label>'
+      + '<label class="field"><span>설명 (라이트박스에 보여요)</span><textarea id="new-desc" rows="3"></textarea></label>'
+      + '<label class="field"><span>이미지 설명 (선택)</span><input type="text" id="new-alt" placeholder="그림에 대한 한 줄 설명"></label>'
+      + '<label class="file-note" style="display:block;margin:4px 0 10px"><input type="checkbox" id="orig-size"> 원본 그대로 올리기 (자동 축소 끄기)</label>'
+      + '<button class="btn primary" id="add-work">이 작품 추가</button>'
+      + '</div>';
+
+    out += '<div class="card"><h2>그림 ' + works.length + '점</h2>'
+      + '<p class="lead">맨 위에 있는 것이 홈페이지 첫 화면 가장 앞에 나와요. ↑ ↓ 로 순서를 바꿀 수 있어요.</p>';
+
+    works.forEach(function(w, i){
+      var isPending = state.pending[w.src];
+      var url = isPending ? isPending.url : ('../' + w.src);
+      out += '<article class="item">'
+        + '<div class="item-top">'
+        + '<div class="item-thumb">' + (w.src ? '<img src="' + esc(url) + '" alt="">' : '') + '</div>'
+        + '<div class="item-head">'
+        + '<div class="item-no">' + (isPending ? '<b>새 이미지</b> · 저장 전' : '') + '</div>'
+        + '<div class="item-title">' + esc(w.title || '(제목 없음)') + '</div>'
+        + '<div class="item-acts">'
+        + '<button type="button" class="btn icon" data-act="move" data-arg="illustration.works" data-i="' + i + '" data-dir="-1"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+        + '<button type="button" class="btn icon" data-act="move" data-arg="illustration.works" data-i="' + i + '" data-dir="1"' + (i === works.length - 1 ? ' disabled' : '') + '>↓</button>'
+        + '<button type="button" class="btn mini danger" data-act="del-item" data-arg="illustration.works" data-i="' + i + '">삭제</button>'
+        + '</div></div></div>'
+        + field('제목', 'illustration.works.' + i + '.title')
+        + '<div class="two">'
+        + field('연도', 'illustration.works.' + i + '.year')
+        + field('재료 · 분류', 'illustration.works.' + i + '.meta')
+        + '</div>'
+        + field('설명', 'illustration.works.' + i + '.desc', { area: true, rows: 3 })
+        + field('이미지 설명 (선택)', 'illustration.works.' + i + '.alt', { area: true, rows: 2 })
+        + '<label class="field"><span>이미지 바꾸기</span><input type="file" accept="image/*" data-replace="' + esc(w.src) + '"></label>'
+        + '</article>';
+    });
+
+    if (!works.length) out += '<p class="file-note">아직 그림이 없어요. 위에서 첫 작품을 추가해 보세요.</p>';
+    return out + '</div>';
+  }
+
+  function renderDesign(){
+    var d = state.data.design || {};
+    var out = '<div class="card"><h2>외주 · 책 작업</h2>'
+      + '<p class="lead">포스터·책 편집처럼 돈을 받고 한 일을 소개하는 화면이에요.</p>'
+      + field('화면 제목', 'design.label') + '</div>';
+
+    (d.cases || []).forEach(function(c, i){
+      var isPending = state.pending[c.src];
+      var url = isPending ? isPending.url : ('../' + c.src);
+      out += '<div class="card">'
+        + '<h2>작업 ' + (i + 1) + ' — ' + esc(c.title || '') + '</h2>'
+        + '<div class="item-top">'
+        + '<div class="item-thumb">' + (c.src ? '<img src="' + esc(url) + '" alt="">' : '') + '</div>'
+        + '<div class="item-head"><div class="item-no">' + (isPending ? '<b>새 이미지</b> · 저장 전' : '') + '</div></div></div>'
+        + field('큰 제목', 'design.cases.' + i + '.title')
+        + field('그 아래 작은 줄', 'design.cases.' + i + '.meta')
+        + field('한 줄 소개', 'design.cases.' + i + '.lede', { area: true, rows: 2 })
+        + field('자세한 설명', 'design.cases.' + i + '.note', { area: true, rows: 4 })
+        + '<div class="two">'
+        + field('연도', 'design.cases.' + i + '.year')
+        + field('이미지 설명 (선택)', 'design.cases.' + i + '.alt')
+        + '</div>'
+        + kvList('design.cases.' + i + '.spec', '프로젝트 정보', { hint: '예: Client / Role / Output / Year' })
+        + '<label class="field"><span>이미지 바꾸기</span><input type="file" accept="image/*" data-replace="' + esc(c.src) + '"></label>'
+        + '</div>';
+    });
+
+    out += '<div class="card"><h2>아래 문구</h2>'
+      + field('작은 제목', 'design.more.label')
+      + field('본문', 'design.more.copy', { area: true, rows: 3 })
+      + field('링크 문구', 'design.more.link')
+      + '</div>';
+    return out;
+  }
+
+  function renderEducation(){
+    return '<div class="card"><h2>교육</h2>'
+      + field('화면 제목', 'education.label')
+      + field('큰 제목', 'education.name')
+      + strList('education.sub', '제목 아래 짧은 줄들', '4+ years teaching')
+      + field('첫 문단 (굵게 보여요)', 'education.lead', { area: true, rows: 3 })
+      + paraList('education.paras', '이어지는 문단들')
+      + kvList('education.facts', '오른쪽 정보 칸', { hint: '예: Focus / Experience / Formats' })
+      + '</div>';
+  }
+
+  function renderAbout(){
+    return '<div class="card"><h2>소개</h2>'
+      + field('화면 제목', 'about.label')
+      + field('이름', 'about.name')
+      + strList('about.sub', '이름 아래 짧은 줄들', 'Illustrator & book designer')
+      + field('첫 문단 (굵게 보여요)', 'about.lead', { area: true, rows: 3 })
+      + paraList('about.paras', '이어지는 문단들')
+      + field('마지막 인용 문장', 'about.pull', { area: true, rows: 2 })
+      + kvList('about.details', '오른쪽 정보 칸', { hint: '<b>, <br>, <a href="..."> 같은 HTML을 쓸 수 있어요.' })
+      + '</div>';
+  }
+
+  function renderContact(){
+    return '<div class="card"><h2>연락처</h2>'
+      + field('화면 제목', 'contact.label')
+      + field('이메일', 'contact.email')
+      + field('안내 문구', 'contact.note', { area: true, rows: 4 })
+      + field('이메일 복사 옆 문구', 'contact.copyHint')
+      + kvList('contact.items', '오른쪽 정보 칸', { hint: '<b>, <br>, <a href="..."> 같은 HTML을 쓸 수 있어요.' })
+      + '</div>';
+  }
+
+  function renderSite(){
+    return '<div class="card"><h2>기본 설정</h2>'
+      + field('브라우저 탭 제목', 'site.title')
+      + field('검색·공유 설명', 'site.description', { area: true, rows: 3 })
+      + '<div class="two">' + field('로고 첫 줄', 'site.logo1') + field('로고 둘째 줄', 'site.logo2') + '</div>'
+      + field('로고 아래 작은 글씨', 'site.studio')
+      + field('이메일', 'site.email')
+      + field('인스타그램 주소', 'site.instagram')
+      + field('두 번째 인스타그램 주소', 'site.instagram2')
+      + field('AI39 아카이브 주소', 'site.archive')
+      + '<div class="two">' + field('푸터 왼쪽', 'site.footLeft') + field('푸터 오른쪽', 'site.footRight') + '</div>'
+      + '</div>';
+  }
+
+  function renderPanels(){
+    var map = { works: renderWorks, design: renderDesign, education: renderEducation, about: renderAbout, contact: renderContact, site: renderSite };
+    byId('panels').innerHTML = (map[state.tab] || renderWorks)();
+    Array.prototype.forEach.call(doc.querySelectorAll('#tabs button'), function(b){
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === state.tab ? 'true' : 'false');
+    });
+  }
+
+  function renderAll(){
+    byId('connect-screen').hidden = !!state.token;
+    byId('editor').hidden = !state.token;
+    byId('save').hidden = !state.token;
+    byId('disconnect').hidden = !state.token;
+    if (state.token && state.data) renderPanels();
+  }
+
+  /* ================= 이미지 준비 ================= */
+  function readImageSize(file){
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        resolve({ w: img.naturalWidth, h: img.naturalHeight, url: url });
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve({ w: 0, h: 0, url: '' }); };
+      img.src = url;
+    });
+  }
+
+  function shrinkImage(file, maxSide){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        if (scale >= 1){ URL.revokeObjectURL(url); resolve({ blob: file, w: w, h: h, url: URL.createObjectURL(file) }); return; }
+        var cw = Math.round(w * scale), ch = Math.round(h * scale);
+        var canvas = doc.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, cw, ch);
+        canvas.toBlob(function(blob){
+          URL.revokeObjectURL(url);
+          if (!blob){ reject(new Error('이미지를 줄이지 못했어요.')); return; }
+          resolve({ blob: blob, w: cw, h: ch, url: URL.createObjectURL(blob) });
+        }, 'image/jpeg', 0.9);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했어요.')); };
+      img.src = url;
+    });
+  }
+
+  async function prepareImage(file, opts){
+    opts = opts || {};
+    var maxSide = opts.original ? 4000 : 2000;
+    var res = await shrinkImage(file, maxSide);
+    var thename = slug(file.name.replace(/\.[^.]+$/, '')) + '-' + Date.now().toString(36) + (res.blob === file && /\.png$/i.test(file.name) ? '.png' : '.jpg');
+    return { name: thename, blob: res.blob, url: res.url, w: res.w, h: res.h };
+  }
+
+  /* ================= 액션 ================= */
+  function moveItem(path, i, dir){
+    var arr = get(path);
+    var j = i + dir;
+    if (!arr || j < 0 || j >= arr.length) return;
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    renderPanels();
+  }
+  function delItem(path, i){
+    var arr = get(path);
+    if (!arr) return;
+    var gone = arr[i] || {};
+    if (gone.src && state.pending[gone.src]) delete state.pending[gone.src];
+    var name = gone.title || gone.workTitle || gone.src;
+    if (!confirm('"' + (name || '이 항목') + '" 을(를) 목록에서 빼시겠어요? 저장 전에는 되돌릴 수 있어요.')) return;
+    arr.splice(i, 1);
+    renderPanels();
+    toast('목록에서 뺐어요. 저장을 눌러야 홈페이지에 반영돼요.');
+  }
+
+  doc.addEventListener('click', async function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+
+    if (act === 'move'){ moveItem(b.getAttribute('data-arg'), parseInt(b.getAttribute('data-i'), 10), parseInt(b.getAttribute('data-dir'), 10)); return; }
+    if (act === 'del-item'){ delItem(b.getAttribute('data-arg'), parseInt(b.getAttribute('data-i'), 10)); return; }
+    if (act === 'add-kv'){
+      var p = b.getAttribute('data-arg');
+      var arr = get(p) || []; arr.push({ k: '', v: '' }); set(p, arr); renderPanels(); return;
+    }
+    if (act === 'del-kv' || act === 'del-str'){
+      var q = b.getAttribute('data-arg');
+      var parts = q.split('.');
+      var idx = parseInt(parts.pop(), 10);
+      var host = get(parts.join('.')) || [];
+      host.splice(idx, 1);
+      set(parts.join('.'), host);
+      renderPanels(); return;
+    }
+    if (act === 'add-str'){
+      var r = b.getAttribute('data-arg');
+      var list = get(r) || []; list.push(''); set(r, list); renderPanels(); return;
+    }
+  });
+
+  doc.addEventListener('input', function(e){
+    var t = e.target;
+    var path = t.getAttribute && t.getAttribute('data-path');
+    if (path) set(path, t.value);
+  });
+
+  doc.addEventListener('change', async function(e){
+    var t = e.target;
+    var oldSrc = t.getAttribute && t.getAttribute('data-replace');
+    if (oldSrc && t.files && t.files[0]){
+      try{
+        status('이미지를 준비하는 중…');
+        var info = await prepareImage(t.files[0], { original: false });
+        state.pending[info.name] = { file: info.blob, url: info.url };
+        /* 이미지 경로 바꾸기 */
+        var path = findPathBySrc(oldSrc);
+        if (path){ set(path, 'assets/' + info.name); state.removed[oldSrc] = true; }
+        var dimPath = findDimPathBySrc(oldSrc);
+        status('');
+        renderPanels();
+        toast('새 이미지를 골랐어요. 저장을 누르면 반영돼요.');
+      } catch(err){ status('<span class="err">' + esc(err.message) + '</span>'); }
+      t.value = '';
+    }
+  });
+
+  function findPathBySrc(src){
+    var found = null;
+    var lists = [
+      ['illustration.works', (state.data.illustration.works || [])],
+      ['design.cases', (state.data.design.cases || [])]
+    ];
+    lists.forEach(function(pair){
+      pair[1].forEach(function(it, i){
+        if (it.src === src) found = pair[0] + '.' + i + '.src';
+      });
+    });
+    return found;
+  }
+  /* ================= 새 작품 추가 ================= */
+  doc.addEventListener('click', async function(e){
+    if (e.target.id !== 'add-work') return;
+    var file = byId('new-file').files[0];
+    if (!file){ toast('이미지 파일을 먼저 골라 주세요.', true); return; }
+    var title = byId('new-title').value.trim();
+    if (!title){ toast('제목을 적어 주세요.', true); byId('new-title').focus(); return; }
+    try{
+      status('이미지를 준비하는 중…');
+      var original = byId('orig-size').checked;
+      var info = await prepareImage(file, { original: original });
+      state.pending[info.name] = { file: info.blob, url: info.url };
+      state.data.illustration.works.push({
+        src: 'assets/' + info.name,
+        title: title,
+        year: byId('new-year').value.trim(),
+        meta: byId('new-meta').value.trim(),
+        desc: byId('new-desc').value.trim(),
+        alt: byId('new-alt').value.trim(),
+        w: info.w,
+        h: info.h
+      });
+      status('');
+      renderPanels();
+      toast('"' + title + '" 을(를) 추가했어요. 저장을 눌러 반영하세요.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch(err){
+      status('<span class="err">' + esc(err.message) + '</span>');
+    }
+  });
+
+  /* ================= 저장 ================= */
+  async function putFile(path, contentB64, message, sha){
+    var body = { message: message, content: contentB64, branch: REPO.branch };
+    if (sha) body.sha = sha;
+    return api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/' + path, { method: 'PUT', body: body });
+  }
+
+  function assetRefCount(src, data){
+    var n = 0;
+    (data.illustration.works || []).forEach(function(w){ if (w.src === src) n++; });
+    (data.design.cases || []).forEach(function(c){ if (c.src === src) n++; });
+    return n;
+  }
+
+  async function save(){
+    if (state.busy) return;
+    if (!state.token){ toast('먼저 GitHub를 연결해 주세요.', true); return; }
+    state.busy = true;
+    var btn = byId('save');
+    btn.disabled = true;
+    var log = [];
+    function step(msg){ log.push(msg); status(log.map(function(m,i){ return (i===0?'':'<br>') + m; }).join('')); }
+
+    try{
+      var names = Object.keys(state.pending).filter(function(n){ return !state.pending[n].done; });
+      for (var i = 0; i < names.length; i++){
+        var name = names[i];
+        var item = state.pending[name];
+        step('이미지 올리는 중 (' + (i + 1) + '/' + names.length + ') · ' + esc(name));
+        var b64 = await blobToB64(item.file);
+        var r = await putFile('assets/' + name, b64, 'Add artwork image: ' + name, null);
+        if (!r.ok && r.status !== 422){
+          var msg = await r.text();
+          throw new Error('이미지 업로드 실패 (' + r.status + ') ' + msg.slice(0, 120));
+        }
+        item.done = true;
+      }
+
+      step('글 저장하는 중…');
+      var payload = b64utf8(JSON.stringify(state.data, null, 2) + '\n');
+      var res = await putFile(DATA_PATH, payload, 'Update portfolio content', state.sha);
+      if (res.status === 409){
+        /* 다른 곳에서 먼저 바뀐 경우: 최신 sha 로 한 번 더 */
+        var fresh = await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/' + DATA_PATH + '?ref=' + REPO.branch);
+        if (fresh.ok){ var fj = await fresh.json(); state.sha = fj.sha; res = await putFile(DATA_PATH, payload, 'Update portfolio content', state.sha); }
+      }
+      if (!res.ok){
+        var t = await res.text();
+        throw new Error('저장 실패 (' + res.status + ') ' + t.slice(0, 160));
+      }
+      var out = await res.json();
+      state.sha = out.content.sha;
+
+      /* 더 이상 쓰이지 않는 옛 이미지 정리 */
+      var oldSrcs = Object.keys(state.removed);
+      for (var k = 0; k < oldSrcs.length; k++){
+        var src = oldSrcs[k];
+        if (assetRefCount(src, state.data) > 0) continue;
+        var p = src.replace(/^assets\//, '');
+        var info = await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/assets/' + p + '?ref=' + REPO.branch);
+        if (info.ok){
+          var ij = await info.json();
+          await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/assets/' + p, {
+            method: 'DELETE', body: { message: 'Remove unused image: ' + p, sha: ij.sha, branch: REPO.branch }
+          });
+        }
+      }
+      state.removed = {};
+
+      status('<span class="ok">저장 완료!</span> GitHub 페이지에 반영되는 데 보통 <b>30~60초</b> 걸려요.<br>'
+        + '<a href="' + SITE_URL + '" target="_blank" rel="noopener">홈페이지 열어 보기</a>');
+      toast('저장했어요. 1분 뒤 홈페이지를 새로고침해 보세요.');
+      renderPanels();
+    } catch(err){
+      status('<span class="err">' + esc(err.message) + '</span>');
+      toast(err.message, true);
+    } finally {
+      state.busy = false;
+      btn.disabled = false;
+    }
+  }
+
+  function blobToB64(blob){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var s = String(reader.result);
+        resolve(s.slice(s.indexOf(',') + 1));
+      };
+      reader.onerror = function(){ reject(new Error('파일을 읽지 못했어요.')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  /* ================= 연결 / 해제 ================= */
+  async function connect(){
+    var v = byId('token-input').value.trim();
+    if (!v){ toast('토큰을 붙여넣어 주세요.', true); return; }
+    byId('connect').disabled = true;
+    status('연결 확인 중…');
+    state.token = v;
+    try{
+      var login = await checkToken();
+      localStorage.setItem(TOKEN_KEY, v);
+      await loadData();
+      renderAll();
+      status('<span class="ok">' + esc(login) + '</span> 계정으로 연결됐어요. 이제 아래에서 고치고 <b>저장하고 반영</b>을 누르면 돼요.');
+      toast('연결됐어요!');
+    } catch(err){
+      state.token = '';
+      localStorage.removeItem(TOKEN_KEY);
+      renderAll();
+      status('<span class="err">' + esc(err.message) + '</span>');
+      toast(err.message, true);
+    } finally {
+      byId('connect').disabled = false;
+    }
+  }
+
+  byId('connect').addEventListener('click', connect);
+  byId('token-input').addEventListener('keydown', function(e){ if (e.key === 'Enter') connect(); });
+
+  byId('save').addEventListener('click', save);
+
+  byId('disconnect').addEventListener('click', function(){
+    if (!confirm('이 브라우저에서 토큰을 지울까요? (GitHub에 만든 토큰 자체는 그대로 남아 있어요)')) return;
+    localStorage.removeItem(TOKEN_KEY);
+    state.token = ''; state.data = null; state.sha = null; state.pending = {};
+    renderAll();
+    status('');
+    toast('연결을 해제했어요.');
+  });
+
+  Array.prototype.forEach.call(doc.querySelectorAll('#tabs button'), function(b){
+    b.addEventListener('click', function(){
+      state.tab = b.getAttribute('data-tab');
+      renderPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  /* ================= 시작 ================= */
+  (async function start(){
+    renderAll();
+    if (!state.token) return;
+    try{
+      status('불러오는 중…');
+      await checkToken();
+      await loadData();
+      renderAll();
+      status('');
+    } catch(err){
+      state.token = '';
+      localStorage.removeItem(TOKEN_KEY);
+      renderAll();
+      status('<span class="err">' + esc(err.message) + '</span>');
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
