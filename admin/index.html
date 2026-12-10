@@ -757,21 +757,23 @@ html.locked, html.locked body{ overflow:hidden; }
       var out = await res.json();
       state.sha = out.content.sha;
 
-      /* 더 이상 쓰이지 않는 옛 이미지 정리 */
+      /* 더 이상 쓰이지 않는 옛 이미지 정리 (실패해도 저장은 끝난 것으로 본다) */
       var oldSrcs = Object.keys(state.removed);
-      for (var k = 0; k < oldSrcs.length; k++){
-        var src = oldSrcs[k];
-        if (assetRefCount(src, state.data) > 0) continue;
-        var p = src.replace(/^assets\//, '');
-        var info = await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/assets/' + p + '?ref=' + REPO.branch);
-        if (info.ok){
-          var ij = await info.json();
-          await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/assets/' + p, {
-            method: 'DELETE', body: { message: 'Remove unused image: ' + p, sha: ij.sha, branch: REPO.branch }
-          });
-        }
-      }
       state.removed = {};
+      try{
+        for (var k = 0; k < oldSrcs.length; k++){
+          var src = oldSrcs[k];
+          if (assetRefCount(src, state.data) > 0) continue;
+          var p = src.replace(/^assets\//, '');
+          var info = await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/assets/' + p + '?ref=' + REPO.branch);
+          if (info.ok){
+            var ij = await info.json();
+            await api('/repos/' + REPO.owner + '/' + REPO.name + '/contents/assets/' + p, {
+              method: 'DELETE', body: { message: 'Remove unused image: ' + p, sha: ij.sha, branch: REPO.branch }
+            });
+          }
+        }
+      } catch(cleanupErr){ /* 옛 이미지는 남아 있어도 사이트에는 영향 없음 */ }
 
       status('<span class="ok">저장 완료!</span> GitHub 페이지에 반영되는 데 보통 <b>30~60초</b> 걸려요.<br>'
         + '<a href="' + SITE_URL + '" target="_blank" rel="noopener">홈페이지 열어 보기</a>');
