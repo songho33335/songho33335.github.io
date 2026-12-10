@@ -364,7 +364,7 @@ html.locked, html.locked body{ overflow:hidden; }
         + '</div>';
     });
     if (!arr.length) out += '<p class="file-note">아직 항목이 없어요.</p>';
-    return out + '</div>' + (opts.hint ? '<p class="file-note">' + opts.hint + '</p>' : '');
+    return out + '</div>' + (opts.hint ? '<p class="file-note">' + esc(opts.hint) + '</p>' : '');
   }
 
   function strList(path, label, placeholder){
