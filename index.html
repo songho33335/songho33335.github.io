@@ -329,39 +329,70 @@ a{ color:inherit; }
   white-space:nowrap;
 }
 
-/* three-column variable-height gallery (3x3+ flow, original aspect ratios) */
+/* asymmetric three-column gallery: CSS grid, dense flow, wide drawings
+   take two cells. Every image keeps its own ratio (width:100%, height:auto). */
 .grid{
-  column-count:3;
-  column-gap:clamp(8px, 1.8vw, 24px);
+  --gutter:clamp(10px, 1.7vw, 26px);
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  grid-auto-flow:dense;
+  align-items:start;
+  gap:var(--gutter);
 }
 .grid .work{
-  margin:0 0 clamp(8px, 1.8vw, 24px);
+  margin:0;
   min-width:0;
-  break-inside:avoid;
 }
-.grid.masonry{
-  display:flex;
-  align-items:flex-start;
-  gap:clamp(8px, 1.8vw, 24px);
-  column-count:unset;
+.grid .work--wide{
+  grid-column:span 2;
 }
-.col{
-  flex:1 1 0;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:clamp(8px, 1.8vw, 24px);
-}
-.grid.masonry .work{ margin-bottom:0; }
 .grid .thumb{
   background:transparent;
 }
 .grid .thumb img{
+  display:block;
   width:100%;
   height:auto;
 }
+/* caption: one quiet line, never more */
 .grid .cap{
-  display:none;
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+  margin-top:7px;
+  font-size:11px;
+  line-height:1.35;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.grid .cap-title{
+  flex:1 1 auto;
+  min-width:0;
+  font-family:var(--ui);
+  font-weight:400;
+  font-size:11px;
+  line-height:1.35;
+  letter-spacing:.005em;
+  color:var(--ink-2);
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.grid .cap-meta{
+  flex:0 0 auto;
+  max-width:52%;
+  font-size:8.5px;
+  letter-spacing:.12em;
+  color:var(--grey-2);
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+@media (max-width:640px){
+  .grid{
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:8px;
+  }
+  .grid .cap{ display:none; }
 }
 
 /* reveal */
@@ -1004,6 +1035,13 @@ html.locked, html.locked body{ overflow:hidden; }
     return (o && o.w && o.h) ? ' width="' + esc(o.w) + '" height="' + esc(o.h) + '"' : '';
   }
 
+  /* A drawing this much wider than tall takes two of the three columns. */
+  var WIDE_RATIO = 1.35;
+  function isWide(w, h){
+    w = parseInt(w, 10); h = parseInt(h, 10);
+    return !!(w && h && (w / h) >= WIDE_RATIO);
+  }
+
   /* =========================================================
      Site chrome (logo, e-mail, links, footer)
      ========================================================= */
@@ -1039,7 +1077,7 @@ html.locked, html.locked body{ overflow:hidden; }
     var out = '';
     works.forEach(function(w, i){
       var label = 'View ' + (w.title || 'artwork') + (w.year ? ', ' + w.year : '') + ', larger';
-      out += '<figure class="work" data-group="illustration" data-idx="' + i + '" data-src="' + esc(w.src) + '">'
+      out += '<figure class="work' + (isWide(w.w, w.h) ? ' work--wide' : '') + '" data-group="illustration" data-idx="' + i + '" data-src="' + esc(w.src) + '">'
         + '<button class="thumb" type="button" aria-label="' + esc(label) + '">'
         + '<img src="' + esc(w.src) + '" alt="' + esc(w.alt || w.title || '') + '"' + dims(w)
         + ' loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async">'
@@ -1158,25 +1196,28 @@ html.locked, html.locked body{ overflow:hidden; }
   }
 
   /* =========================================================
-     Three-column variable-height masonry flow
+     Wide drawings in the three-column grid
+     The class is set from width/height when the markup is built,
+     then re-checked against the loaded image, so a new wide piece
+     added through /admin takes two columns on its own.
      ========================================================= */
   var grid = byId('grid');
-  function buildGrid(){
+
+  function markWide(){
     if (!grid) return;
-    if (grid.getAttribute('data-cols') === '3') return;
-    var figs = Array.prototype.slice.call(grid.querySelectorAll('.work'));
-    if (!figs.length){ return; }
-    var n = 3, cols = [], i, c;
-    grid.innerHTML = '';
-    grid.classList.add('masonry');
-    for (i = 0; i < n; i++){
-      c = doc.createElement('div');
-      c.className = 'col';
-      grid.appendChild(c);
-      cols.push(c);
-    }
-    figs.forEach(function(f, idx){ cols[idx % n].appendChild(f); });
-    grid.setAttribute('data-cols', '3');
+    each(grid.querySelectorAll('.work'), function(fig){
+      var img = fig.querySelector('img');
+      if (!img) return;
+      var apply = function(){
+        var w = img.naturalWidth || parseInt(img.getAttribute('width'), 10) || 0;
+        var h = img.naturalHeight || parseInt(img.getAttribute('height'), 10) || 0;
+        if (!w || !h) return;
+        if ((w / h) >= WIDE_RATIO) fig.classList.add('work--wide');
+        else fig.classList.remove('work--wide');
+      };
+      if (img.complete && img.naturalWidth) apply();
+      else img.addEventListener('load', apply, { once: true });
+    });
   }
 
   /* =========================================================
@@ -1417,16 +1458,9 @@ html.locked, html.locked body{ overflow:hidden; }
     renderEducation();
     renderAbout();
     renderContact();
-    buildGrid();
+    markWide();
     observeWorks();
   }
-
-  var rt = null;
-  window.addEventListener('resize', function(){
-    if (rt) clearTimeout(rt);
-    rt = setTimeout(buildGrid, 150);
-  });
-  window.addEventListener('orientationchange', function(){ setTimeout(buildGrid, 280); });
 
   window.addEventListener('load', function(){
     each(doc.querySelectorAll('.work'), function(w){
