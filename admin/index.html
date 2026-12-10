@@ -221,6 +221,7 @@ html.locked, html.locked body{ overflow:hidden; }
   var SITE_URL = 'https://songho33335.github.io/';
 
   var doc = document;
+  var DEMO = /[?&]demo=1/.test(location.search);   /* 토큰 없이 화면만 미리 보기 */
   var state = {
     token: localStorage.getItem(TOKEN_KEY) || '',
     sha: null,
@@ -533,11 +534,12 @@ html.locked, html.locked body{ overflow:hidden; }
   }
 
   function renderAll(){
-    byId('connect-screen').hidden = !!state.token;
-    byId('editor').hidden = !state.token;
+    var editing = !!state.token || DEMO;
+    byId('connect-screen').hidden = editing;
+    byId('editor').hidden = !editing;
     byId('save').hidden = !state.token;
     byId('disconnect').hidden = !state.token;
-    if (state.token && state.data) renderPanels();
+    if (editing && state.data) renderPanels();
   }
 
   /* ================= 이미지 준비 ================= */
@@ -846,6 +848,15 @@ html.locked, html.locked body{ overflow:hidden; }
   /* ================= 시작 ================= */
   (async function start(){
     renderAll();
+    if (!state.token && DEMO){
+      try{
+        var r = await fetch('../data/portfolio.json', { cache: 'no-store' });
+        state.data = r.ok ? await r.json() : emptyData();
+      } catch(e){ state.data = emptyData(); }
+      renderAll();
+      status('미리보기 모드예요. 화면과 사용법만 볼 수 있고, 저장은 GitHub 연결 후에 됩니다.');
+      return;
+    }
     if (!state.token) return;
     try{
       status('불러오는 중…');
