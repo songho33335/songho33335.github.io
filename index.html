@@ -1454,7 +1454,8 @@ html.locked, html.locked body{ overflow:hidden; }
   showPanel(PANELS.indexOf(startHash) >= 0 ? startHash : 'illustration');
 
   try {
-    fetch('data/portfolio.json', { cache: 'no-store' })
+    /* ?v= keeps the CDN copy (max-age=600) out of the way right after an edit */
+    fetch('data/portfolio.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){
         if (!j) return;
