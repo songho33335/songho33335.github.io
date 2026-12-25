@@ -2040,6 +2040,11 @@ html.locked, html.locked body{ overflow:hidden; }
 
   doc.addEventListener('visibilitychange', function(){ ensureLoop(); });
 
+  window.addEventListener('hashchange', function(){
+    var h = (location.hash || '').replace('#', '');
+    if (PANELS.indexOf(h) >= 0) showPanel(h);
+  });
+
   /* =========================================================
      Boot: paint the built-in copy, then upgrade from
      data/portfolio.json (the file the /admin page edits).
